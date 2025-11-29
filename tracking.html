@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" type="text/css" href="css/style.css"/>
+    <meta charset="UTF-8">
+    <title>SITTA</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+<div class="nav-bar">
+    <div class="menu" id="menuStock">Informasi Bahan Ajar</div>
+    <div class="active" id="menuTracking">Tracking Pengiriman</div>
+</div>
+<div id="app">
+    <div class="container" style="flex-direction: column; row-gap: 16px; justify-content: flex-start; padding-top: 24px">
+        <button class="btn-fill" @click="openModal">Tambah Delivery Order</button>
+        <div class="container-login">
+            <div class="title">Lacak Bahan Ajar</div>
+            <div class="form">
+                <div class="Wrapper"> No.DO / Billing <input v-model="nomorDOInput" type="text" placeholder="Masukkan Nomor DO / Billing" class="input-form" />
+                </div>
+                <button class="btn-fill" @click="track">Lacak</button>
+            </div>
+        </div>
+        <div v-if="valueTracking?.nomorDO" style="width: 50%">
+            <div class="container-status">
+                <div class="info">
+                    <div class="label">Nomor DO</div>
+                    <div class="item">{{valueTracking?.nomorDO}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">NIM</div>
+                    <div class="item">{{valueTracking?.dataTracking?.nim}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">Nama</div>
+                    <div class="item">{{valueTracking?.dataTracking?.nama}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">Status</div>
+                    <div class="item">{{valueTracking?.dataTracking?.status}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">Ekspedisi</div>
+                    <div class="item">{{valueTracking?.dataTracking?.ekspedisi}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">Paket</div>
+                    <div class="item">{{valueTracking?.dataTracking?.paket}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">Tanggal Kirim</div>
+                    <div class="item">{{valueTracking?.dataTracking?.tanggalKirim}}</div>
+                </div>
+                <div class="info">
+                    <div class="label">Harga</div>
+                    <div class="item">{{valueTracking?.dataTracking?.total}}</div>
+                </div>
+            </div>
+            <div class="container-step" v-for="(item,index) in valueTracking?.dataTracking?.perjalanan" v-bind:key="index">
+                <div class="step completed">
+                    <div class="v-stepper">
+                        <div class="circle"></div>
+                        <div :class="`${index == valueTracking?.dataTracking?.perjalanan.length - 1?'line-last':'line'}`" ></div>
+                    </div>
+                    <div class="content">
+                        <div class="status-tracker-container" >
+                            <div class="status-tracker">{{item.keterangan}}</div>
+                            <div class="time">{{item.waktu}}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-wrapper" v-if="showModal">
+        <div class="container-modal">
+            <div class="title">
+                <div>Tambah DO</div>
+                <img @click="closeModal" src="assets/ic-close.png" width="24" height="24" alt="close" style="cursor: pointer">
+            </div>
+            <div class="form">
+                <div class="content">
+                    <p>Nomor DO</p>
+                    <input v-model="add.nomorDO" type="text" disabled="true" placeholder="Kode Bahan Ajar" class="input-form" />
+                </div>
+                <div class="content">
+                    <p>NIM</p>
+                    <input v-model="add.nim" type="text" placeholder="NIM" class="input-form" />
+                </div>
+                <div class="content">
+                    <p>Nama</p>
+                    <input v-model="add.nama" type="text" placeholder="Nama" class="input-form" />
+                </div>
+                <div class="content">
+                    <p>Ekspedisi</p>
+                    <select v-model="add.ekspedisi" class="input-form">
+                        <option value="" disabled selected>Pilih Ekspedisi</option>
+                        <option v-for="(item,index) in pengirimanList" v-bind:key="index">{{item.nama}}</option>
+                    </select>
+                </div>
+                <div class="content">
+                    <p>Paket</p>
+                    <select v-model="add.paket" placeholder="Pilih Paket" class="input-form">
+                        <option value="" disabled selected>Pilih Paket</option>
+                        <option v-for="(item,index) in paket" v-bind:key="index" :value="item.kode">{{item.kode}}, {{item.nama}}</option>
+                    </select>
+                </div>
+                <div class="content" v-if="detailPaket?.length > 0">
+                    <p>Detail Paket</p>
+                    <div class="input-form">{{detailPaket[0].isi.join(", ")}}</div>
+                </div>
+                <div class="content">
+                    <p>Tanggal Kirim</p>
+                    <input v-model="add.tanggalKirim" type="date" class="input-form" />
+                </div>
+                <div class="content">
+                    <p>Harga</p>
+                    <div class="input-form">{{detailPaket[0]?.harga}}</div>
+                </div>
+                <button class="btn-fill" @click="addDO">Tambah DO</button>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+<script src="js/route.js"></script>
+<script src="js/tracking-app.js"></script>
+</html>

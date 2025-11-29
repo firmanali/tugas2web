@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" type="text/css" href="css/style.css"/>
+    <meta charset="UTF-8">
+    <title>SITTA</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+
+<div class="nav-bar">
+    <div class="active" id="menuStock">Informasi Bahan Ajar</div>
+    <div class="menu" id="menuTracking">Tracking Pengiriman</div>
+</div>
+<div id="app">
+    <div class="container-card">
+        <div class="card">
+            <div class="info">Filter By UPBJJ</div>
+            <div class="info"><select v-model="filterUpbjj">
+                <option v-for="(item, index) in upbjjList" v-bind:key="index">{{item}}</option>
+            </select></div>
+        </div>
+        <div class="card">
+            <div class="info">Filter By Kategori</div>
+            <div class="info"><select v-model="filterKategori">
+                <option v-for="(item, index) in kategoriList" v-bind:key="index">{{item}}</option>
+            </select></div>
+        </div>
+        <div class="card">
+            <button @click="stockChecker">Hanya yang butuh restock</button>
+            <button @click="reset" v-if="filterKategori != 'Semua' || filterUpbjj != 'Semua'">Reset</button>
+            <button @click="openModal">Tambah Bahan Ajar</button>
+        </div>
+    </div>
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+            <tr>
+                <th @click="() => {sort('judul')}" style="cursor: pointer">Nama Mata Kuliah</th>
+                <th @click="()=> {sort('kategori')}" style="cursor: pointer">Kategori Mata Kuliah</th>
+                <th @click="()=> {sort('upbjj')}" style="cursor: pointer">UPBJJ</th>
+                <th>Lokasi Rak</th>
+                <th>Jumlah Stok Bahan Ajar</th>
+                <th>Jumlah Stok Safety Bahan Ajar</th>
+                <th>Status</th>
+                <th>Catatan</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr v-for="(item, index) in stok" v-bind:key="index">
+                <td>{{item.kode}} {{item.judul}}</td>
+                <td>{{item.kategori}}</td>
+                <td>{{item.upbjj}}</td>
+                <td>{{item.lokasiRak}}</td>
+                <td>
+                    <div v-if="!item.isEdited">{{item.qty}}</div>
+                    <input type="number" v-else v-model="stok[index].qty"/></td>
+                <td>{{item.safety}}</td>
+                <td>
+                    <div :style="{color:item.qty==0?'red':item.qty<item.safety?'orange':'green'}">
+                        {{item.qty == 0 ? "Bahaya" : item.qty < item.safety ? "Warning" : "Aman"}}
+                    </div>
+                </td>
+                <td v-html="item.catatanHTML"></td>
+                <td>
+                    <button v-if="!item.isEdited" @click="()=>{stok[index].isEdited = true}">Edit</button>
+                    <button v-else @click="()=>{stok[index].isEdited = false}">Save</button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer" v-if="isNeedToRestock"><p>Daftar ini perlu dilakukan restock / reorder</p></div>
+    <div class="modal-wrapper" v-if="showModal">
+        <div class="container-modal">
+            <div class="title">
+                <div>Tambah Bahan Ajar</div>
+                <img @click="closeModal" src="assets/ic-close.png" width="24" height="24" alt="close"
+                     style="cursor: pointer"></div>
+            <div class="form">
+                <div class="content">
+                    <p>Kode Bahan Ajar</p>
+                    <input v-model="add.kode" type="text" placeholder="Kode Bahan Ajar" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>Judul</p>
+                    <input v-model="add.judul" type="text" placeholder="Judul" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>Kategori Mata Kuliah</p>
+                    <input v-model="add.kategori" type="text" placeholder="Kategori" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>UT-Daerah</p>
+                    <input v-model="add.upbjj" type="text" placeholder="UT Daerah" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>Lokasi Rak</p>
+                    <input v-model="add.lokasiRak" type="text" placeholder="Lokasi Rak" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>Jumlah Stok</p>
+                    <input v-model="add.qty" type="number" placeholder="Stok" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>Stok Safety</p>
+                    <input v-model="add.safety" type="number" placeholder="Stok Safety" class="input-form"/>
+                </div>
+                <div class="content">
+                    <p>Catatan</p>
+                    <textarea v-model="add.catatanHTML" placeholder="Stok Safety" class="input-form"> </textarea>
+                </div>
+                <button class="btn-fill" @click="addBuku">Tambah Bahan Ajar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+</body>
+<script src="js/route.js"></script>
+<script src="js/stok-app.js"></script>
+</html>
